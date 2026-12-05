@@ -45,11 +45,12 @@ let cards: Card[] = [
   }
 
   export function deleteCard(id: string) {
+    const oldCards = cards.length;
     const newCards = cards.filter(
         card => card.id != id
     );
 
     cards = newCards;
 
-    return newCards.length !== cards.length;
+    return oldCards !== cards.length;
   }

@@ -5,8 +5,8 @@ export function checkCard(
     res: Response,
     next: NextFunction
 ) {
-if (!req.body.title){
-    res.sendStatus(400);
+if (!req.body.title || !req.body.title.trim()){
+    res.status(400).json({ error: "Title is required" });
     return;
 }
 next();

@@ -17,7 +17,7 @@ import { createCard, deleteCard, getAllCards } from "../services/cards.service.t
 
 
 export function remove(req: Request, res: Response) {
-    const id = req.query.id?.toString();
+    const id = req.params.id;
 
     if (!id) {
         res.sendStatus(400);
@@ -27,8 +27,8 @@ export function remove(req: Request, res: Response) {
     const isDeleted = deleteCard(id);
 
     if (!isDeleted) {
-        res.sendStatus(404);
+        res.status(404).json({ error: "Card not found" });
     } else {
-        res.sendStatus(204);
+        res.status(204).send();
     }
 }
