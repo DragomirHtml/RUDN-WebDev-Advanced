@@ -1,22 +1,22 @@
 import { createCard, deleteCard, getAllCards } from "../services/cards.service.ts";
  import type{Request, Response } from 'express';
 
- export function get(req: Request, res: Response) {
-      const ourCards = getAllCards();
+ export async function get(req: Request, res: Response) {
+      const ourCards = await getAllCards();
   
       res.json(ourCards);
  }
 
 
- export function post(req: Request, res: Response){
+ export async function post(req: Request, res: Response){
    const title = req.body.title;
-   const newCard = createCard(title);
+   const newCard = await createCard(title);
  
    res.status(201).json(newCard);
  }
 
 
-export function remove(req: Request, res: Response) {
+export async function remove(req: Request, res: Response) {
     const id = req.query.id?.toString();
 
     if (!id) {
@@ -24,7 +24,7 @@ export function remove(req: Request, res: Response) {
         return;
     }
 
-    const isDeleted = deleteCard(id);
+    const isDeleted = await deleteCard(Number(id));
 
     if (!isDeleted) {
         res.sendStatus(404);

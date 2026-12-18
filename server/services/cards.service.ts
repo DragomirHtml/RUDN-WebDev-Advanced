@@ -1,55 +1,21 @@
-import type { Card } from "../types/card.ts";
-let cards: Card[] = [
-    {
-      "id": "1",
-      "title": "Спроектировать структуру доски",
-      "isDone": true,
-      "isUrgent": false
-    },
-    {
-      "id": "2",
-      "title": "Подключить доску к серверу",
-      "isDone": false,
-      "isUrgent": true
-    },
-    {
-      "id": "3",
-      "title": "Добавить фильтр выполненных карточек",
-      "isDone": false,
-      "isUrgent": false
-    },
-    {
-      "title": "УРААААААА!!!",
-      "isDone": false,
-      "isUrgent": false,
-      "id": "3x-V8DS_SN4"
-    }
-  ];
+import * as cardsRepository from "../repositories/cards.repository.ts";
 
-  export function getAllCards() {
-    return cards;
-  }
+// Временно, до темы 6: пока входа нет, все карточки создаёт один и тот же пользователь.
+// Это id пользователя из seed.sql — после npm run db:reset он всегда равен 1.
+const CURRENT_USER_ID = 1;
 
-  export function createCard(title: string) {
+export async function getAllCards() {
+  return cardsRepository.findAll();
+}
 
-      const newCard: Card = {
-          id: crypto.randomUUID(),
-          title: title,
-          isDone: false,
-          isUrgent: false
-      };
+export async function createCard(title: string) {
+  return cardsRepository.insert(title, CURRENT_USER_ID);
+}
 
-      cards.push(newCard);
+export async function deleteCard(id: number) {
+  return cardsRepository.deleteById(id);
+}
 
-      return newCard;
-  }
-
-  export function deleteCard(id: string) {
-    const newCards = cards.filter(
-        card => card.id != id
-    );
-
-    cards = newCards;
-
-    return newCards.length !== cards.length;
-  }
+export async function toggleCardDone(id: number, isDone: boolean) {
+  return cardsRepository.setDone(id, isDone);
+}
