@@ -1,34 +1,52 @@
-import { createCard, deleteCard, getAllCards } from "../services/cards.service.ts";
- import type{Request, Response } from 'express';
+import type { Request, Response } from "express";
+import { createCard, deleteCard, getAllCards, toggleCardDone } from "../services/cards.service.ts";
 
- export async function get(req: Request, res: Response) {
-      const ourCards = await getAllCards();
-  
-      res.json(ourCards);
- }
+function getCardId(req: Request): number | null {
+  const value = req.params.id;
+  if (typeof value !== "string" || !/^\d+$/.test(value)) return null;
 
+  const id = Number(value);
+  return id > 0 && id <= 2147483647 ? id : null;
+}
 
- export async function post(req: Request, res: Response){
-   const title = req.body.title;
-   const newCard = await createCard(title);
- 
-   res.status(201).json(newCard);
- }
+export async function get(req: Request, res: Response) {
+  const cards = await getAllCards();
+  res.json(cards);
+}
 
+export async function post(req: Request, res: Response) {
+  const card = await createCard(req.body.title);
+  res.status(201).json(card);
+}
 
 export async function remove(req: Request, res: Response) {
-    const id = req.query.id?.toString();
+  const id = getCardId(req);
+  if (id === null) {
+    res.sendStatus(400);
+    return;
+  }
 
-    if (!id) {
-        res.sendStatus(400);
-        return;
-    }
+  const deleted = await deleteCard(id);
+  if (!deleted) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
 
-    const isDeleted = await deleteCard(Number(id));
+  res.status(204).send();
+}
 
-    if (!isDeleted) {
-        res.sendStatus(404);
-    } else {
-        res.sendStatus(204);
-    }
+export async function toggleDone(req: Request, res: Response) {
+  const id = getCardId(req);
+  if (id === null) {
+    res.sendStatus(400);
+    return;
+  }
+
+  const card = await toggleCardDone(id, req.body.isDone);
+  if (!card) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  res.json(card);
 }
