@@ -5,9 +5,14 @@ import { NewCardForm } from "./components/NewCardForm/NewCardForm";
 import styles from "./App.module.css";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchCards, deleteCard, toggleCardDone } from "./api/cards";
+import { useBoardFiltersStore } from "./store/boardFilters";
 
 function App() {
-  const query = useQuery({ queryKey: ["cards"], queryFn: fetchCards });
+  const hideDone = useBoardFiltersStore((state) => state.hideDone);
+  const query = useQuery({
+    queryKey: ["cards", hideDone],
+    queryFn: () => fetchCards(hideDone),
+  });
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({
