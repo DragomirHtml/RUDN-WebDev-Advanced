@@ -10,7 +10,13 @@ function getCardId(req: Request): number | null {
 }
 
 export async function get(req: Request, res: Response) {
-  const cards = await getAllCards();
+  const { hideDone } = req.query;
+  if (hideDone !== undefined && hideDone !== "true" && hideDone !== "false") {
+    res.status(400).json({ error: "hideDone должен быть true или false" });
+    return;
+  }
+
+  const cards = await getAllCards(hideDone === "true");
   res.json(cards);
 }
 
