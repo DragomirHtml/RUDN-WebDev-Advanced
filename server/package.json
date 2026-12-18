@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "node --watch index.ts"
+    "dev": "node --watch index.ts",
+    "db:reset": "psql -U postgres -v ON_ERROR_STOP=1 -d kanban -f db/schema.sql && psql -U postgres -v ON_ERROR_STOP=1 -d kanban -f db/seed.sql"
   },
   "keywords": [],
   "author": "",
