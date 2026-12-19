@@ -1,10 +1,3 @@
-import express from "express";
-import { cardsRouter } from "./routes/cards.router.ts";
-
-const app = express();
-app.use(express.json());
-app.use(cardsRouter);
+import { app } from "./app.ts";
 
 app.listen(3001);
-
-
