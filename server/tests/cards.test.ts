@@ -48,3 +48,51 @@ describe("POST /cards", () => {
     expect(list.body).toHaveLength(3);
   });
 });
+
+describe("PATCH /cards/:id", () => {
+  it("Отмечает карточку выполненной и сохраняет статус", async () => {
+    const res = await request(app).patch("/cards/2").send({ isDone: true });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: "2", isDone: true });
+
+    const list = await request(app).get("/cards");
+    expect(list.body).toContainEqual(res.body);
+  });
+
+  it("Возвращает 400, если isDone передан строкой", async () => {
+    const res = await request(app).patch("/cards/2").send({ isDone: "true" });
+    expect(res.status).toBe(400);
+  });
+
+  it("Возвращает 400 при неверном id", async () => {
+    const res = await request(app).patch("/cards/abc").send({ isDone: true });
+    expect(res.status).toBe(400);
+  });
+
+  it("Возвращает 404, если карточки нет", async () => {
+    const res = await request(app).patch("/cards/999").send({ isDone: true });
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("DELETE /cards/:id", () => {
+  it("Удаляет карточку из списка", async () => {
+    const res = await request(app).delete("/cards/2");
+    expect(res.status).toBe(204);
+
+    const list = await request(app).get("/cards");
+    expect(list.body).toHaveLength(2);
+    expect(list.body).not.toContainEqual(expect.objectContaining({ id: "2" }));
+  });
+
+  it("Возвращает 400 при неверном id", async () => {
+    const res = await request(app).delete("/cards/abc");
+    expect(res.status).toBe(400);
+  });
+
+  it("Возвращает 404, если карточки нет", async () => {
+    const res = await request(app).delete("/cards/999");
+    expect(res.status).toBe(404);
+  });
+});
